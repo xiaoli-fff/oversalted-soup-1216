@@ -1,8 +1,8 @@
-// A 20-minute rescue for oversalted soup: remove a third of the broth, dilute, bulk with unsalted starch, rebalance with lemon and oil.
+// Twenty minutes to guests: pull the salt out of the pot, then rebalance.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { resolve } from "node:path";
 
-const lines: string[] = [
+const rescueLines = [
   "1. Ladle out 1/3 of the salty broth into a jug; keep it for tomorrow's grains.",
   "2. Top the pot back up with hot unsalted water or stock; simmer 3 minutes.",
   "3. Stir in 2 diced potatoes or 1 cup cooked unsalted rice; simmer 8 minutes.",
@@ -11,12 +11,14 @@ const lines: string[] = [
   "Why it works: removing broth removes salt itself; dilution plus unsalted bulk spreads what remains, while acid and fat make it taste seasoned, not flat.",
 ];
 
-function buildEntry(parts: string[]): string {
-  return parts.join("\n");
+function serveRescue(rows: string[]): string {
+  const folder = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(folder, { recursive: true });
+  const destination = resolve(folder, "entry.txt");
+  writeFileSync(destination, rows.join("\n") + "\n", "utf8");
+  return destination;
 }
 
-const entry = buildEntry(lines);
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), entry + "\n", "utf8");
-console.log(entry);
+const servedTo = serveRescue(rescueLines);
+console.log(rescueLines.join("\n"));
+console.error(`rescue written to ${servedTo}`);
